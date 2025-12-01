@@ -1,10 +1,10 @@
 ---
-title: "The name of your research software exemplar or use case" # short title - this is usually your software project name
-search_exclude: true # set to false if you want this page to show up in search results (it's 'true for the template as we don't want that in search results)
-description: "" # a description of the page - A brief description of the exemplar or use case and which problem it solves and which domains (or if its cross domain) it applies to. 
+title: "Research Software Story - UDpipe"
+search_exclude: false 
+description: "multilingual processing tool"
 contributors: [] # a comma separated list of contributors' names, as found in _data/CONTRIBUTORS.yml (add yourself to the files if you do not have an entry)
-page_id: # unique page id, ideally lowercase words separated by underscore(s) - for example page_id of 'Galaxy' could be galaxy
-type: research_software_story # leave this as is
+page_id: udpipe_research_software_story
+type: research_software_story 
 ---
 
 <!-- 
@@ -21,7 +21,7 @@ All markdown and page metadata comment sections can be removed before you submit
 
 
 ## The Problem 
-### Add a short one-two liner subtitle for the description of the problem
+### Evolving a research prototype into a quality, multilingual, scalable framework
 
 <!--
 
@@ -38,8 +38,14 @@ All markdown and page metadata comment sections can be removed before you submit
 *Write 2-3 full sentences first, then add bullets if helpful.*
 
 -->
+
+The existing UDPipe tool provides basic language analysis functionalities—such as tokenization, POS tagging, lemmatization, and dependency parsing—across a wide range of languages. UDPipe produces structured, normalized text representation in CoNLL-U format, which is essential for downstream tasks like Named Entity Recognition or Sentiment Analysis.
+
+However, the current iteration, UDPipe 2, is a Python-only research prototype that requires a GPU for reasonable performance, which makes it more difficult to deploy compared to its predecessor. The central challenge addressed by LinPipe is to show how research software, specifically UDPipe 2, can evolve from a prototype into a containerized, web-service ready implementation. The goal is to create a full-scale, quality framework (LinPipe) that can host not only future UDPipe models but also other linguistic tools (e.g., NameTag 3) and be capable of efficiently processing large data volumes.
+
 ## The Community 
-### Add a short one-two liner subtitle about the community/communities that use or will potentially use this software
+### The software is developed by a small core team.
+
 
 <!--
 
@@ -60,6 +66,9 @@ All markdown and page metadata comment sections can be removed before you submit
 
 -->
 
+
+The user community is very large and relies heavily on the resulting service. The official UDPipe service, available via REST, handled approximately 90,000 requests per day (over 32 million requests per year) in 2023. While UDPipe 2 is primarily intended as a research tool rather than a user-friendly replacement for UDPipe 1, LinPipe is being built with core goals like ease of use and good documentation to serve a broader audience
+
 ## Technical Aspects  
 
 <!--
@@ -78,6 +87,12 @@ All markdown and page metadata comment sections can be removed before you submit
 
 -->
 
+High-performance, multi-language system based on C++ and Python
+
+LinPipe is designed as a full-scale framework intended to transition existing tools (like UDPipe) into an integrated State-of-the-Art (SotA) service.
+
+LinPipe development features a C++ component dedicated solely to inference (training is not supported in the C++ part) and a Python component intended for model training and evaluation metrics.
+
 ### Libraries and Systems 
 
 <!--
@@ -94,8 +109,19 @@ All markdown and page metadata comment sections can be removed before you submit
 
 -->
 
+**TODO**
+<!--
+e.g.:
+C++20
+pytorch
+GPU acceleration
+CONLLu processor
+mBert, RobeCzech etal.
+
+-->
+
 ## Software Practices 
-### Add a short one-two liner subtitle about which software practices are being used and their benefits to the user community
+
 
 <!--
 
@@ -114,8 +140,13 @@ All markdown and page metadata comment sections can be removed before you submit
 
 -->
 
+**TODO**
+<!--
+semver should be mentioned here
+ -->
+
 ## Community 
-### Add a short one-two liner subtitle about how the software is being adopted for usage and how a community is being built around it
+
 
 <!--
 
@@ -133,8 +164,10 @@ All markdown and page metadata comment sections can be removed before you submit
 
 -->
 
+**TODO**
+
 ## Tools 
-### Add a short one-two liner subtitle about the other tools that help in improving your research software  
+
 
 <!--
 
@@ -151,8 +184,18 @@ Note: if any tools mentioned don’t exist in https://github.com/EVERSE-Research
 
 -->
 
+The project uses specific tools to streamline development and deployment:
+- **Build System**: LinPipe uses `make` as its build system, which the developers find more suitable than CMake.
+- **Testing**: *DocTest*, *unittest* (python std lib)
+- **Linting**: *flake8*
+- **Continuous Integration (CI/CD)** **TBD**: *GitHub Actions* will be utilized to run tests across multiple operating systems. The CI/CD workflows will be expanded to include building and uploading the Python package automatically.
+- **Packaging**: Python packages will be automatically published on *PyPI*.
+- **Maintenance**: The team expects to benefit from *Dependabot*, which is automatically used by GitHub for dependency management.
+- **Documentation Tooling**: *MKDocs* is the planned and preferred documentation system for LinPipe.
+
+
 ## FAIR & Open 
-### Add a short one-two liner subtitle about how your research software is aligned with FAIR and/or Open practices
+
 
 <!--
 
@@ -171,8 +214,17 @@ Note: to understand more about FAIR see - https://everse.software/RSQKit/fair_rs
 
 -->
 
+The project is committed to open and FAIR practices:
+- License: The software is open source under the MPL-2.0 license.
+- Findable/Accessible: The code is publicly hosted and versioned [on GitHub @ ufal/linpipe](https://github.com/ufal/linpipe).
+- Metadata: The team plans to add descriptive metadata and ensure it is kept up-to-date.
+- Citation: The team intends to add support for citation.
+- Unique Identifier: Will be obtained via [LINDAT/CLARIAH-CZ repository](https://lindat.mff.cuni.cz/repository/).
+- Packaging: Publishing the software as a downloadable package (via PyPI) is a goal.
+
+
+
 ## Documentation 
-### Add a short one-two liner subtitle about how documenting the research software helps the user community using the research software
 
 <!--
 
@@ -189,6 +241,8 @@ Note: to understand more about FAIR see - https://everse.software/RSQKit/fair_rs
 *Write sentences first, then bullets for specifics.*
 
 -->
+
+Currently, documentation for LinPipe is described as "very rudimentary". UDPipe 2 has a README. The goal for LinPipe is to have good documentation. The team plans to use MKDocs as the documentation system. Documenting the project will help new users and contributors learn how to work with the tools.
 
 ## Sustainability 
 ### Add a short one-two liner subtitle about how is the research software being made sustainable
@@ -210,6 +264,8 @@ Note: to understand more about FAIR see - https://everse.software/RSQKit/fair_rs
 
 -->
 
+**TODO**
+
 ## References 
 
 <!--
@@ -227,4 +283,13 @@ Note: to understand more about FAIR see - https://everse.software/RSQKit/fair_rs
 *Write 1-2 sentences, then list items.*
 
 -->
+- Project pages (with supporting material such as publications)
+  - https://ufal.mff.cuni.cz/linpipe
+  - https://ufal.mff.cuni.cz/udpipe
+- Code repositories:
+  - https://github.com/ufal/linpipe
+  - https://github.com/ufal/udpipe
+- Misc:
+  - https://universaldependencies.org/
+
 
