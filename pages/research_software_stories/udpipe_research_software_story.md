@@ -1,295 +1,131 @@
 ---
-title: "Research Software Story - UDpipe"
+title: "Research Software Story - UDPipe"
 search_exclude: false 
-description: "multilingual processing tool"
+description: "multilingual natural language processing tool"
 contributors: [] # a comma separated list of contributors' names, as found in _data/CONTRIBUTORS.yml (add yourself to the files if you do not have an entry)
 page_id: udpipe_research_software_story
 type: research_software_story 
 ---
 
-<!-- 
-Please keep all sections and fill them in.
-
-If this is not possible for any reason - you may remove sections (you will need to explain to the Editorial Board in your pull request why certain sections are not present).
-
-The text describing what is needed in the sections can be removed.
-
-Once you have completed your research community entry - please add it to _data/sidebars/main.yml under the Research Software Stories entry in alphabetical order.
-
-All markdown and page metadata comment sections can be removed before you submit a pull request.
--->
-
-
 ## The Problem 
-### Evolving a research prototype into a quality, multilingual, scalable framework
+### Evolving a research prototype into a quality, multilingual, scalable NLP framework
 
-<!--
+The existing UDPipe tool provides basic language analysis functionalities—such as tokenization, POS tagging, lemmatization, and dependency parsing—for a wide range of languages. UDPipe produces structured, normalized text representation in CoNLL-U format, which is essential for both linguists/historians/researchers and downstream tasks such as Named Entity Recognition, Semantic Parsing, etc.
 
-**What scientific or practical problem does the software solve?**
+However, the current iteration, UDPipe 2, is a Python-only research prototype that requires a GPU for reasonable performance, which makes it more difficult to deploy compared to its predecessor. The central challenge to be addressed is to demonstrate how research software, specifically UDPipe 2, can evolve from a prototype into a containerized, web-service-ready implementation. The goal is to create a full-scale, high-quality framework (dubbed LinPipe) that can host not only future UDPipe models but also other linguistic tools (e.g., NameTag 3, CorPipe, PERIN, etc.) that is user-friendly and capable of efficiently processing large data volumes on available hardware, while maintaining state-of-the-art performance.
 
-**Questions:**
+- The new framework should work as easily as UDPipe 1, which can be distributed as a single binary and provides bindings for several programming languages including Python, R, C#, Java, and Perl.
+- The existing UDPipe 2 is built on TensorFlow, which requires a working Python environment for serving and makes binding to other languages less practical. It also supports GPUs only on Linux.
+- The plan for LinPipe is to use ONNX model representation. Therefore, training can be performed using any framework that supports exporting to ONNX, and inference will use ONNX Runtime that is available as a library and supports a wide range of hardware.
 
-- What was difficult, fragile, slow, or unreliable before this software existed?
-- What scientific question or workflow needed improvement?
-- Why was existing tooling not enough?
-- What assumptions sit behind the problem?
-- What boundaries or limitations define the scope?
-
-*Write 2-3 full sentences first, then add bullets if helpful.*
-
--->
-
-The existing UDPipe tool provides basic language analysis functionalities—such as tokenization, POS tagging, lemmatization, and dependency parsing—across a wide range of languages. UDPipe produces structured, normalized text representation in CoNLL-U format, which is essential for downstream tasks like Named Entity Recognition or Sentiment Analysis.
-
-However, the current iteration, UDPipe 2, is a Python-only research prototype that requires a GPU for reasonable performance, which makes it more difficult to deploy compared to its predecessor. The central challenge addressed by LinPipe is to show how research software, specifically UDPipe 2, can evolve from a prototype into a containerized, web-service ready implementation. The goal is to create a full-scale, quality framework (LinPipe) that can host not only future UDPipe models but also other linguistic tools (e.g., NameTag 3) and be capable of efficiently processing large data volumes.
 
 ## The Community 
-### The software is developed by a small core team.
+### The software is developed by a small core team
 
+UDPipe and LinPipe are developed by a small team consisting of two developers (Milan Straka and Jana Straková) from the Institute of Formal and Applied Linguistics (ÚFAL), Faculty of Mathematics and Physics, Charles University in Prague. The team has extensive experience in natural language processing (NLP), reaching state-of-the-art results in several NLP tasks and winning several shared tasks in recent years (CoNLL 2018, SIGMORPHON 2019, CoNLL 2020, MultiLexNorm 2021, CRAC 2022-2025).
 
-<!--
+There are several groups of UDPipe users:
+- linguists and NLP researchers who use UDPipe specifically for morphosyntactic analysis in various research projects, including linguistic annotation, corpus linguistics, and computational linguistics. These users sometimes train their own models with UDPipe.
+- users from industry and academia who integrate UDPipe into their NLP pipelines for other downstream tasks.
 
-- Describe how the development is organised (e.g. is it one person, many, how are they organised and/or governed)
-- Who are the users - how experienced are they in using your software?
+Users and developers interact through direct communication channels: email, conferences and workshops, and GitHub issues.
 
-**Who builds the software and who uses it?**
+The main entry point for users is the official UDPipe REST web service hosted by ÚFAL, which provides access to pre-trained models for nearly 100 languages. The service handled approximately 32 million requests in 2023 (90k requests per day on average), 15 million requests in 2024 (40k requests per day on average), and 37 million requests in 2025 (100k requests per day on average).
 
-**Questions:**
-
-- Who are the developers and contributors?
-- Who relies on the software in their research?
-- What roles or expertise are involved?
-- How do these groups interact?
-- Are there gaps, risks, or single points of failure?
-
-*2-3 full sentences, then optional bullets.*
-
--->
-
-
-The user community is very large and relies heavily on the resulting service. The official UDPipe service, available via REST, handled approximately 90,000 requests per day (over 32 million requests per year) in 2023. While UDPipe 2 is primarily intended as a research tool rather than a user-friendly replacement for UDPipe 1, LinPipe is being built with core goals like ease of use and good documentation to serve a broader audience
 
 ## Technical Aspects  
 
-<!--
+UDPipe 2 is a research prototype that can be used either as a standalone tool or as a REST web service. It is implemented in Python and uses TensorFlow as a deep learning framework.
 
-**What is the software, technically?**
+The UDPipe 2 code base consists of 10,000 lines of Python code and development started in 2018. The code also depends on several parts of the original UDPipe 1 code base, spanning approximately 15,000 lines of C++ code (out of 140,000 lines of UDPipe 1 code in total).
 
-**Questions:**
+The original UDPipe 2 was designed as a research prototype, focusing on achieving state-of-the-art results in morphosyntactic analysis across many languages. In contrast, UDPipe 1 was designed as a production-ready tool.
 
-- What type of software is it (e.g. analysis tool, prototype tools, workflow, service, registry …)?
-- What tier of software is it (analysis code, prototype tools, research software infrastructure - see https://everse.software/RSQKit/three_tier_view)
-- Which languages, frameworks, or technologies does it use?
-- How large or complex is the codebase? (e.g. size, complexity, activity, when did development start)
-- What constraints shape it? (data size, performance, domain-specific rules)
+The goal behind LinPipe is to offer a user-friendly and production-ready tool for NLP processing, capable of delivering the performance of UDPipe 2 and other state-of-the-art or near-state-of-the-art NLP tools, while also being easy to deploy and use on a wide range of hardware configurations.
 
-*Begin with full sentences.*
+LinPipe has several components:
+- A C++-17 inference engine that can load and run ONNX models using the ONNX Runtime library and provides required NLP functionalities. It should be distributed as a single binary and offer bindings for several programming languages.
+- A Python training and evaluation framework allowing training of new models. Most models will be trained using PyTorch, but we also plan to convert some existing TensorFlow models to ONNX. This component will be deployed as a PyPI package, and it is intended primarily for NLP researchers.
 
--->
-
-High-performance, multi-language system based on C++ and Python
-
-LinPipe is designed as a full-scale framework intended to transition existing tools (like UDPipe) into an integrated State-of-the-Art (SotA) service.
-
-LinPipe development features a C++ component dedicated solely to inference (training is not supported in the C++ part) and a Python component intended for model training and evaluation metrics.
 
 ### Libraries and Systems 
 
-<!--
-**What major libraries, systems, or ecosystems does the software depend on?**
+The C++ inference engine of LinPipe is designed to have little external dependencies, relying primarily on the ONNX Runtime library for wide hardware support. Several additional C++ libraries are bundled directly into the LinPipe code base to minimize external dependencies (including libraries for JSON parsing, REST API handling, subword tokenization, compression, and others).
 
-**Questions:**
+The Python training and evaluation framework has more dependencies, primarily PyTorch, HuggingFace Transformers, evaluators for specific NLP tasks, and other common Python libraries.
 
-- What scientific libraries, frameworks, or APIs does it rely on?
-- Which external systems does it integrate with?
-- What data formats or domain tools must it support?
-- What does someone need to know before contributing?
+Regarding formats, LinPipe uses a custom JSON-based format to represent documents with linguistic annotations with the goal of allowing easy integration of all included NLP tools. LinPipe will offer visualization of the format in a web browser, and it will provide import/export to common formats such as CoNLL-U, TEI, and others.
 
-*Write 2-3 clear sentences before listing items.*
+Contributing to the Python training and evaluation framework should be relatively straightforward for NLP researchers familiar with PyTorch and HuggingFace Transformers, while contributing to the C++ inference engine may require more effort, as contributors will need to be familiar with C++ and the other libraries used.
 
--->
-
-**TODO**
-<!--
-e.g.:
-C++20
-pytorch
-GPU acceleration
-CONLLu processor
-mBert, RobeCzech etal.
-
--->
 
 ## Software Practices 
+### LinPipe is developed using modern software practices to ensure quality and maintainability
 
+LinPipe uses Git for version control and provides CI/CD workflows using GitHub Actions. It employs code review for external pull requests on GitHub, as well as internal code review among the two developers. Testing is done using unit tests, with integration tests planned. The team follows semantic versioning for releases, ensuring clear communication of changes and compatibility.
 
-<!--
+Given the small size of the development team, communication about changes and decisions is currently done informally through direct discussions. However, the team recognizes the importance of documenting decisions and plans to improve this aspect if the team grows in the future.
 
-**What practices guide development and collaboration?**
-
-**Questions:**
-
-- How do you use version control?
-- Is there code review? Testing? Release processes?
-- How are decisions made?
-- How do people communicate about changes?
-- What's informal but still important?
-- What have the benefits been of using these practices?
-
-*First: 2-3 sentences capturing reality as it is.*
-
--->
-
-**TODO**
-<!--
-semver should be mentioned here
- -->
 
 ## Community 
+### UDPipe is used by a diverse community of linguists and NLP researchers
 
+Most UDPipe users are linguists and NLP researchers who utilize the tool for morphosyntactic analysis in various research projects. These users usually do not directly contribute code; instead, they propose various feature requests, which they communicate either directly at conferences, via email, or through GitHub issues.
 
-<!--
-
-**How do new users and developers start using or contributing to the software?**
-
-**Questions:**
-
-- What is a typical user (developer) journey?
-- What do new contributors usually do first?
-- What examples, notebooks, wikis, or tutorials exist?
-- How do people learn the workflow?
-- What obstacles do newcomers face?
-
-*Write full sentences about the “on-ramp”, then add bullets.*
-
--->
-
-**TODO**
 
 ## Tools 
+### LinPipe employs a variety of tools to enhance development efficiency and software quality
 
-
-<!--
-
-**Questions:**
-
-- What linters, formatters, CI systems, test runners, or similar are used?
-- How do you containerise or package the environment?
-- What workflow or documentation tools help keep things stable?
-- Which of these tools make daily development easier?
-
-*Begin with sentences; bullets optional.*
-
-Note: if any tools mentioned don’t exist in https://github.com/EVERSE-ResearchSoftware/RSQKit/blob/main/_data/tool_and_resource_list.yml consider adding them
-
--->
-
-The project uses specific tools to streamline development and deployment:
-- **Build System**: LinPipe uses `make` as its build system, which the developers find more suitable than CMake.
-- **Testing**: *DocTest*, *unittest* (python std lib)
-- **Linting**: *flake8*
-- **Continuous Integration (CI/CD)** **TBD**: *GitHub Actions* will be utilized to run tests across multiple operating systems. The CI/CD workflows will be expanded to include building and uploading the Python package automatically.
+LinPipe uses a collection of tools to streamline development and ensure software quality:
+- **Build System**: LinPipe uses `make` as its build system supporting Linux, Windows, and macOS.
+- **Linting**: C++ sources are linted using *clang-tidy*, while Python code uses *flake8* linter.
+- **Testing**: The C++ part is tested using *DocTest*, while the Python part uses the standard *unittest* framework.
+- **Continuous Integration (CI/CD)**: *GitHub Actions* are utilized to run tests across multiple operating systems. In the future, the CI/CD workflows will be expanded to automatically build and upload the Python package.
 - **Packaging**: Python packages will be automatically published on *PyPI*.
-- **Maintenance**: The team expects to benefit from *Dependabot*, which is automatically used by GitHub for dependency management.
-- **Documentation Tooling**: *MKDocs* is the planned and preferred documentation system for LinPipe.
+- **Maintenance**: The team expects to benefit from *Dependabot*, which is automatically provided by GitHub for dependency management.
+- **Documentation Tooling**: *mkdocs-material* is the planned and preferred documentation system for LinPipe.
 
 
 ## FAIR & Open 
-
-
-<!--
-
-**How does your software align with FAIR principles and open practices?** *2-3 sentences*
-
-**Questions:**
-
-- Is the code publicly findable? How?
-- What licence do you use?
-- How can others access the software and its documentation?
-- What formats or standards promote interoperability?
-- How can others reuse or build on your work?
-- How open is the development process?
-
-Note: to understand more about FAIR see - https://everse.software/RSQKit/fair_rs
-
--->
+### LinPipe is committed to open and FAIR research software practices
 
 The project is committed to open and FAIR practices:
-- License: The software is open source under the MPL-2.0 license.
-- Findable/Accessible: The code is publicly hosted and versioned [on GitHub @ ufal/linpipe](https://github.com/ufal/linpipe).
+- License: Open source under the MPL-2.0 license.
+- Findable/Accessible: The code is publicly hosted and versioned on [GitHub @ ufal/linpipe](https://github.com/ufal/linpipe).
 - Metadata: The team plans to add descriptive metadata and ensure it is kept up-to-date.
 - Citation: The team intends to add support for citation.
-- Unique Identifier: Will be obtained via [LINDAT/CLARIAH-CZ repository](https://lindat.mff.cuni.cz/repository/).
+- Unique Identifier: To be obtained via the [LINDAT/CLARIAH-CZ repository](https://lindat.mff.cuni.cz/repository/).
 - Packaging: Publishing the software as a downloadable package (via PyPI) is a goal.
 
 
-
 ## Documentation 
+### LinPipe will concentrate on example-based documentation to help users get started quickly
 
-<!--
+UDPipe 1 has an extensive user documentation at https://ufal.mff.cuni.cz/udpipe/1, including installation instructions, user's manual with a tutorial, API documentation, and detailed model documentation. Furthermore, the REST web service has its own documentation at https://lindat.mff.cuni.cz/services/udpipe/api-reference.php.
 
-**What documentation exists, and where is it?**
+UDPipe 2 documentation is currently very rudimentary, consisting of a README file and web page https://ufal.mff.cuni.cz/udpipe/2 with detailed model documentation.
 
-**Questions:**
+LinPipe aims to provide good user documentation, with tutorials to help users get started quickly and examples illustrating many common use cases for the users to choose from. The team plans to use MKDocs as the documentation system for tutorials, examples, and API documentation. The inference engine is the main priority for documentation, as it is intended for a wider audience of users. The training and evaluation framework will have more of a README-style documentation, with official models serving as examples.
 
-- Where is the main entry point?
-- What forms of documentation exist (README, wiki, notebooks…)?
-- What is missing or incomplete?
-- What do users find most useful right now?
-- What do *you* wish existed?
-
-*Write sentences first, then bullets for specifics.*
-
--->
-
-Currently, documentation for LinPipe is described as "very rudimentary". UDPipe 2 has a README. The goal for LinPipe is to have good documentation. The team plans to use MKDocs as the documentation system. Documenting the project will help new users and contributors learn how to work with the tools.
 
 ## Sustainability 
-### Add a short one-two liner subtitle about how is the research software being made sustainable
+### LinPipe is currently developed using grant funding
 
-<!--
+LinPipe is currently developed by researchers funded by the university and research grants, and the team will seek further research funding to continue development and maintenance of LinPipe in the long term. Note that the team has a strong track record of maintaining and developing NLP tools (MorphoDiTa, UDPipe, NameTag, etc.) over more than a decade, and the team is confident in their ability to sustain LinPipe in the future.
 
-**How is the software managed, maintained, and supported over time?**
-
-**Questions:**
-
-- Who maintains it?
-- How active is the project?
-- What governance (formal or informal) exists?
-- What funding supports development or maintenance?
-- What risks or future uncertainties matter?
-- What plans exist beyond current grants?
-
-*Begin with a few sentences. Clarity beats detail.*
-
--->
-
-**TODO**
 
 ## References 
 
-<!--
-
-**What external material shapes or supports the project?**
-
-**Questions:**
-
-- Documentation
-- Tools
-- Research papers
-- External standards
-- Anything the story builds upon
-
-*Write 1-2 sentences, then list items.*
-
--->
 - Project pages (with supporting material such as publications)
   - https://ufal.mff.cuni.cz/linpipe
-  - https://ufal.mff.cuni.cz/udpipe
+  - https://ufal.mff.cuni.cz/udpipe/2
+  - https://ufal.mff.cuni.cz/udpipe/1
 - Code repositories:
   - https://github.com/ufal/linpipe
   - https://github.com/ufal/udpipe
-- Misc:
+- Additional models planned for integration into LinPipe:
+  - NameTag 3: https://github.com/ufal/nametag3
+  - CorPipe: https://github.com/ufal/crac2025-corpipe
+  - PERIN: https://github.com/ufal/perin
+- Related resources:
   - https://universaldependencies.org/
-
-
